@@ -42,10 +42,22 @@ class AppTheme {
         color: white,
         fontFamily: 'Inter',
       ),
-      titleSmall: TextStyle(
-        fontSize: 13,
+      titleMedium: TextStyle(
+        fontSize: 16,
         fontWeight: FontWeight.bold,
         color: white,
+        fontFamily: 'Inter',
+      ),
+      titleSmall: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: white,
+        fontFamily: 'Inter',
+      ),
+      labelMedium: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: gray,
         fontFamily: 'Inter',
       ),
     ),
