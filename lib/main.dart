@@ -14,7 +14,7 @@ class NewsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.light,
+      themeMode: ThemeMode.dark,
       initialRoute: AppRoutes.home,
       onGenerateRoute: RouteGenerator.generateRoute,
     );
