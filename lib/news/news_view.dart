@@ -5,6 +5,9 @@ import 'package:news_app/news/tab_item.dart';
 import 'package:news_app/themes/app_them.dart';
 
 class NewsView extends StatefulWidget {
+  NewsView({required this.categoryId});
+  String categoryId;
+
   @override
   State<NewsView> createState() => _NewsViewState();
 }

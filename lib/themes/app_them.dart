@@ -60,6 +60,12 @@ class AppTheme {
         color: gray,
         fontFamily: 'Inter',
       ),
+      labelLarge: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: white,
+        fontFamily: 'Inter',
+      ),
     ),
   );
 }
