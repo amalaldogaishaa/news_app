@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:news_app/themes/app_them.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import '../models/news_respons.dart';
 
 class NewsItem extends StatelessWidget {
-  const NewsItem({super.key});
+  News news;
+  NewsItem(this.news);
 
   @override
   Widget build(BuildContext context) {
@@ -18,24 +20,25 @@ class NewsItem extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              'assets/images/news.png',
+            child: Image.network(
+              news.urlToImage ??
+                  'https://www.freepik.com/premium-vector/no-photo-available-vector-icon-default-image-symbol-picture-coming-soon-web-site-mobile-app_44214017.htm',
               height: MediaQuery.sizeOf(context).height * 0.25,
               width: double.infinity,
               fit: BoxFit.fill,
             ),
           ),
           SizedBox(height: 10),
-          Text(
-            'Nobel Prize in physics awarded to two scientists for machine learning discoveries',
-            style: textTheme.titleMedium,
-          ),
+          Text(news.title!, style: textTheme.titleMedium),
           SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('By : Jon Haworth', style: textTheme.labelMedium),
-              Text('15 minutes ago', style: textTheme.labelMedium),
+              Text('By :${news.source!.name}', style: textTheme.labelMedium),
+              Text(
+                timeago.format(news.publishedAt!),
+                style: textTheme.labelMedium,
+              ),
             ],
           ),
         ],

@@ -10,12 +10,20 @@ class CategoryModel {
   });
 
   static List<CategoryModel> categories = [
-    CategoryModel(id: 'id', name: 'General', imageName: 'general'),
-    CategoryModel(id: 'id', name: 'Business', imageName: 'business'),
-    CategoryModel(id: 'id', name: 'Entertainment', imageName: 'entertainment'),
-    CategoryModel(id: 'id', name: 'Health', imageName: 'health'),
-    CategoryModel(id: 'id', name: 'Science', imageName: 'science'),
-    CategoryModel(id: 'id', name: 'Technology', imageName: 'technology'),
-    CategoryModel(id: 'id', name: 'Sport', imageName: 'sport'),
+    CategoryModel(id: 'general', name: 'General', imageName: 'general'),
+    CategoryModel(id: 'business', name: 'Business', imageName: 'business'),
+    CategoryModel(
+      id: 'entertainment',
+      name: 'Entertainment',
+      imageName: 'entertainment',
+    ),
+    CategoryModel(id: 'health', name: 'Health', imageName: 'health'),
+    CategoryModel(id: 'science', name: 'Science', imageName: 'science'),
+    CategoryModel(
+      id: 'technology',
+      name: 'Technology',
+      imageName: 'technology',
+    ),
+    CategoryModel(id: 'sports', name: 'Sport', imageName: 'sport'),
   ];
 }
