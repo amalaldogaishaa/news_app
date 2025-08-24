@@ -18,75 +18,140 @@ class NewsView extends StatefulWidget {
 }
 
 class _NewsViewState extends State<NewsView> {
-  var currentIndex = 0;
-  late Future<SourcesRespons> getSourcesFuture = APIService.getSources(
-    widget.categoryId,
-  );
+  int currentIndex = 0;
+  int currentPage = 1;
+  bool isLoadingMore = false;
+  bool isInitialLoading = true;
 
   List<News> allNews = [];
+  List<Sources> sources = [];
+
+  ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSourcesAndNews();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+              _scrollController.position.maxScrollExtent &&
+          !isLoadingMore) {
+        _loadMoreNews();
+      }
+    });
+  }
+
+  Future<void> _fetchSourcesAndNews() async {
+    try {
+      SourcesRespons sourcesResp = await APIService.getSources(
+        widget.categoryId,
+      );
+      sources = sourcesResp.sources ?? [];
+      if (sources.isNotEmpty) {
+        await _fetchNews(reset: true);
+      }
+    } catch (e) {
+      debugPrint("Error fetching sources: $e");
+    } finally {
+      setState(() => isInitialLoading = false);
+    }
+  }
+
+  Future<void> _fetchNews({bool reset = false}) async {
+    if (reset) {
+      currentPage = 1;
+      allNews.clear();
+    }
+
+    try {
+      isLoadingMore = true;
+      NewsRespons newsResp = await APIService.getNews(
+        sourceId: sources[currentIndex].id!,
+        page: currentPage,
+        pageSize: 3,
+      );
+      List<News> fetchedNews = newsResp.news ?? [];
+
+      if (fetchedNews.isNotEmpty) {
+        allNews.addAll(fetchedNews);
+        widget.onNewsLoaded?.call(allNews);
+        currentPage++;
+      }
+    } catch (e) {
+      debugPrint("Error fetching news: $e");
+    } finally {
+      setState(() => isLoadingMore = false);
+    }
+  }
+
+  void _loadMoreNews() async {
+    if (isLoadingMore || sources.isEmpty) return;
+    await _fetchNews();
+  }
+
+  void _onTabChanged(int index) async {
+    if (currentIndex == index) return;
+    currentIndex = index;
+    await _fetchNews(reset: true);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: getSourcesFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return LoadingIndicator();
-        } else if (snapshot.hasError || snapshot.data?.status != 'ok') {
-          return ErrorIndicator();
-        } else {
-          var sources = snapshot.data?.sources ?? [];
-          return Column(
-            children: [
-              DefaultTabController(
-                length: sources.length,
-                child: TabBar(
-                  isScrollable: true,
-                  indicatorColor: Colors.white,
-                  dividerColor: Colors.transparent,
-                  tabAlignment: TabAlignment.start,
-                  labelPadding: EdgeInsetsDirectional.only(start: 16),
-                  tabs: sources
-                      .map(
-                        (source) => TabItem(
-                          source: source,
-                          isSelected: currentIndex == sources.indexOf(source),
-                        ),
-                      )
-                      .toList(),
-                  onTap: (index) {
-                    if (currentIndex == index) return;
-                    currentIndex = index;
-                    setState(() {});
-                  },
-                ),
-              ),
-              Expanded(
-                child: FutureBuilder(
-                  future: APIService.getNews(sources[currentIndex].id!),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return LoadingIndicator();
-                    } else if (snapshot.hasError ||
-                        snapshot.data?.status != 'ok') {
-                      return ErrorIndicator();
-                    } else {
-                      allNews = snapshot.data?.news ?? [];
-                      widget.onNewsLoaded?.call(allNews);
-                      return ListView.separated(
-                        padding: EdgeInsets.all(16),
-                        itemBuilder: (_, index) => NewsItem(allNews[index]),
-                        separatorBuilder: (_, __) => SizedBox(height: 16),
-                        itemCount: allNews.length,
-                      );
-                    }
-                  },
-                ),
-              ),
-            ],
-          );
-        }
-      },
+    if (isInitialLoading) {
+      return LoadingIndicator();
+    }
+
+    if (sources.isEmpty) {
+      return ErrorIndicator();
+    }
+
+    return Column(
+      children: [
+        DefaultTabController(
+          length: sources.length,
+          child: TabBar(
+            isScrollable: true,
+            indicatorColor: Colors.white,
+            dividerColor: Colors.transparent,
+            tabAlignment: TabAlignment.start,
+            labelPadding: EdgeInsetsDirectional.only(start: 16),
+            tabs: sources
+                .map(
+                  (source) => TabItem(
+                    source: source,
+                    isSelected: currentIndex == sources.indexOf(source),
+                  ),
+                )
+                .toList(),
+            onTap: _onTabChanged,
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            controller: _scrollController,
+            padding: EdgeInsets.all(16),
+            itemBuilder: (_, index) {
+              if (index < allNews.length) {
+                return NewsItem(allNews[index]);
+              } else {
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+            },
+            separatorBuilder: (_, __) => SizedBox(height: 16),
+            itemCount: allNews.length + (isLoadingMore ? 1 : 0),
+          ),
+        ),
+      ],
     );
   }
 }
