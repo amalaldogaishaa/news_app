@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:news_app/api/api_service.dart';
 import 'package:news_app/models/news_respons.dart';
 import 'package:news_app/models/sources_respons.dart';
-import 'package:news_app/news/news_item.dart';
 import 'package:news_app/news/tab_item.dart';
-import 'package:news_app/themes/app_them.dart';
 import 'package:news_app/widgets/error_indicator.dart';
 import 'package:news_app/widgets/loading_indicator.dart';
+import 'news_item.dart';
 
 class NewsView extends StatefulWidget {
-  NewsView({required this.categoryId});
-  String categoryId;
+  final String categoryId;
+  final void Function(List<News>)? onNewsLoaded;
+
+  NewsView({super.key, required this.categoryId, this.onNewsLoaded});
 
   @override
   State<NewsView> createState() => _NewsViewState();
@@ -21,6 +22,9 @@ class _NewsViewState extends State<NewsView> {
   late Future<SourcesRespons> getSourcesFuture = APIService.getSources(
     widget.categoryId,
   );
+
+  List<News> allNews = [];
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
@@ -38,7 +42,7 @@ class _NewsViewState extends State<NewsView> {
                 length: sources.length,
                 child: TabBar(
                   isScrollable: true,
-                  indicatorColor: AppTheme.white,
+                  indicatorColor: Colors.white,
                   dividerColor: Colors.transparent,
                   tabAlignment: TabAlignment.start,
                   labelPadding: EdgeInsetsDirectional.only(start: 16),
@@ -67,12 +71,13 @@ class _NewsViewState extends State<NewsView> {
                         snapshot.data?.status != 'ok') {
                       return ErrorIndicator();
                     } else {
-                      List<News> news = snapshot.data?.news ?? [];
+                      allNews = snapshot.data?.news ?? [];
+                      widget.onNewsLoaded?.call(allNews);
                       return ListView.separated(
-                        padding: EdgeInsets.only(right: 16, top: 16, left: 16),
-                        itemBuilder: (_, index) => NewsItem(news[index]),
-                        separatorBuilder: (_, _) => SizedBox(height: 16),
-                        itemCount: news.length,
+                        padding: EdgeInsets.all(16),
+                        itemBuilder: (_, index) => NewsItem(allNews[index]),
+                        separatorBuilder: (_, __) => SizedBox(height: 16),
+                        itemCount: allNews.length,
                       );
                     }
                   },

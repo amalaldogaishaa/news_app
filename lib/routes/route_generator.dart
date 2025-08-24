@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:news_app/Screens/Home_screen.dart';
-import 'package:news_app/Screens/Search_screen.dart';
+import '../Screens/Search_screen.dart';
+import '../models/news_respons.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {
@@ -10,7 +11,8 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => Homescreen());
 
       case AppRoutes.search:
-        return MaterialPageRoute(builder: (_) => SearchScreen());
+        final allNews = settings.arguments as List<News>;
+        return MaterialPageRoute(builder: (_) => SearchScreen(allNews: []));
 
       default:
         return _errorRoute();
@@ -20,7 +22,7 @@ class RouteGenerator {
   static Route<dynamic> _errorRoute() {
     return MaterialPageRoute(
       builder: (_) => Scaffold(
-        appBar: AppBar(title: Text("error")),
+        appBar: AppBar(title: Text("Error")),
         body: Center(child: Text("The page does not exist")),
       ),
     );

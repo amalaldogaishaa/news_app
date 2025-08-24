@@ -37,4 +37,30 @@ class APIService {
     Map<String, dynamic> json = jsonDecode(response.body);
     return NewsRespons.fromJson(json);
   }
+
+  // TODO SEARCH NEWS
+  static Future<NewsRespons> searchNews({
+    required String query,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    debugPrint('APIService.searchNews called with query: $query, page: $page');
+
+    Uri uri = Uri.https(ApiConstants.basUrl, ApiConstants.newsEndpoint, {
+      'apiKey': ApiConstants.apiKey,
+      'q': query,
+      'page': page.toString(),
+      'pageSize': pageSize.toString(),
+    });
+
+    debugPrint('Request URL: $uri');
+
+    http.Response response = await http.get(uri);
+    if (response.statusCode == 200) {
+      Map<String, dynamic> json = jsonDecode(response.body);
+      return NewsRespons.fromJson(json);
+    } else {
+      throw Exception('Failed to search news: ${response.statusCode}');
+    }
+  }
 }

@@ -6,7 +6,7 @@ import 'News_detail_bottomSheet.dart';
 
 class NewsItem extends StatelessWidget {
   News news;
-  NewsItem(this.news);
+  NewsItem(this.news, {super.key});
 
   @override
   Widget build(BuildContext context) {
